@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COCO — Play Smart. Live More.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F6EC;
+    --paper-2:#E9EFDF;
+    --canopy:#14261F;
+    --canopy-2:#1B2E23;
+    --ink:#16241C;
+    --ink-soft:#4B5D50;
+    --coral:#FF6B4A;
+    --coral-dim:#E85A3C;
+    --gold:#FFC857;
+    --moss:#3F6B4F;
+    --moss-deep:#2C4E3A;
+    --mint:#DCEBD8;
+    --line:rgba(22,36,28,0.12);
+    --card:#FFFFFF;
+    --shadow:0 20px 60px -25px rgba(20,38,31,0.35);
+  }
+  html[data-theme="dark"]{
+    --paper:var(--canopy);
+    --paper-2:var(--canopy-2);
+    --ink:#F3F6EC;
+    --ink-soft:#AFC2B4;
+    --mint:#22392C;
+    --line:rgba(243,246,236,0.12);
+    --card:#1E332A;
+    --shadow:0 20px 60px -25px rgba(0,0,0,0.6);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Plus Jakarta Sans', sans-serif;
+    transition:background .4s ease, color .4s ease;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Fredoka', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  img,svg{display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  section{position:relative;}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1180px; margin:0 auto;}
+  .logo{display:flex; align-items:center; gap:10px; font-family:'Fredoka'; font-weight:700; font-size:22px; letter-spacing:.3px;}
+  .logo .dot{width:12px;height:12px;border-radius:50%; background:var(--coral); box-shadow:0 0 0 4px color-mix(in srgb, var(--coral) 20%, transparent);}
+  nav.links{display:flex; gap:26px; align-items:center;}
+  nav.links a{font-size:14.5px; font-weight:600; color:var(--ink-soft); transition:color .2s;}
+  nav.links a:hover{color:var(--ink);}
+  .nav-right{display:flex; align-items:center; gap:14px;}
+  .theme-toggle{
+    width:44px;height:26px;border-radius:20px; background:var(--mint); border:1px solid var(--line);
+    position:relative; cursor:pointer; flex:none;
+  }
+  .theme-toggle .knob{position:absolute; top:2px; left:2px; width:20px;height:20px;border-radius:50%; background:var(--coral); transition:transform .3s cubic-bezier(.3,1.4,.5,1);}
+  html[data-theme="dark"] .theme-toggle .knob{transform:translateX(18px);}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+    padding:12px 22px; border-radius:100px; font-weight:700; font-size:14.5px;
+    cursor:pointer; border:none; transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+    font-family:'Plus Jakarta Sans';
+  }
+  .btn-primary{background:var(--coral); color:#fff; box-shadow:0 10px 24px -10px rgba(255,107,74,.7);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 28px -10px rgba(255,107,74,.85);}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-dark{background:var(--ink); color:var(--paper);}
+  .btn-dark:hover{transform:translateY(-2px);}
+  .btn-sm{padding:9px 16px; font-size:13px;}
+  .nav-cta{display:flex; gap:10px;}
+  .burger{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none;}
+  .burger span{width:22px;height:2px;background:var(--ink);}
+
+  /* ---------- eyebrow ---------- */
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:100px;
+    background:var(--mint); color:var(--moss-deep); font-weight:700; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-family:'Space Mono', monospace;
+  }
+  html[data-theme="dark"] .eyebrow{color:#9FE0B4;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:70px 28px 40px; max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center;}
+  .hero h1{font-family:'Fredoka'; font-weight:600; font-size:clamp(38px,5.4vw,66px); line-height:1.04; letter-spacing:-.01em; margin:18px 0 20px;}
+  .hero h1 em{font-style:normal; color:var(--coral);}
+  .hero p.sub{font-size:18px; color:var(--ink-soft); max-width:480px; line-height:1.6; margin-bottom:32px;}
+  .hero .ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:34px;}
+  .hero .trust{display:flex; gap:26px; flex-wrap:wrap; font-size:13px; color:var(--ink-soft); font-family:'Space Mono';}
+  .hero .trust span{display:flex; align-items:center; gap:7px;}
+  .hero .trust b{color:var(--ink); font-weight:700;}
+
+  /* console render */
+  .console-stage{position:relative; display:flex; align-items:center; justify-content:center; min-height:440px;}
+  .console-glow{position:absolute; width:360px;height:360px; border-radius:50%; background:radial-gradient(circle, var(--coral) 0%, transparent 70%); opacity:.25; filter:blur(30px);}
+  .console{
+    position:relative; width:270px; height:400px; border-radius:38px;
+    background:linear-gradient(155deg, #FF7C5C 0%, #FF6B4A 45%, #E5502F 100%);
+    box-shadow:var(--shadow), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -8px 20px rgba(0,0,0,.15);
+    padding:20px; animation:float 5.5s ease-in-out infinite;
+    transform:rotate(-4deg);
+  }
+  @keyframes float{0%,100%{transform:rotate(-4deg) translateY(0);}50%{transform:rotate(-4deg) translateY(-14px);}}
+  .console-screen{
+    background:#12241C; border-radius:20px; height:190px; padding:14px; position:relative; overflow:hidden;
+    box-shadow:inset 0 0 0 4px rgba(0,0,0,.25);
+  }
+  .console-screen .sc-top{display:flex; justify-content:space-between; font-family:'Space Mono'; font-size:9px; color:#9FE0B4;}
+  .console-screen .sc-mid{display:flex; align-items:center; justify-content:center; height:100px; flex-direction:column; gap:6px;}
+  .console-screen .sc-mid .leaf{font-size:30px;}
+  .console-screen .sc-mid .txt{font-family:'Fredoka'; color:#F3F6EC; font-size:13px; text-align:center;}
+  .console-controls{display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding:0 4px;}
+  .dpad{width:52px;height:52px; position:relative;}
+  .dpad i{position:absolute; background:rgba(0,0,0,.28); border-radius:3px;}
+  .dpad .v{width:16px;height:52px; left:18px;}
+  .dpad .h{width:52px;height:16px; top:18px;}
+  .abxy{width:56px;height:56px; position:relative;}
+  .abxy b{position:absolute; width:20px;height:20px; border-radius:50%; background:rgba(0,0,0,.28);}
+  .abxy .a{right:0; top:18px;} .abxy .b{left:18px; top:0;} .abxy .x{left:18px; bottom:0;} .abxy .y{left:0; top:18px;}
+  .console-brand{position:absolute; bottom:10px; left:0; right:0; text-align:center; font-family:'Fredoka'; font-weight:600; color:rgba(255,255,255,.85); font-size:12px; letter-spacing:.14em;}
+  .badge-float{
+    position:absolute; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 14px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:10px; font-size:12.5px; font-weight:700;
+    animation:bob 4s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .badge-1{top:24px; right:0px;}
+  .badge-2{bottom:40px; left:-10px; animation-delay:1.2s;}
+  .badge-dot{width:8px;height:8px;border-radius:50%; background:var(--moss);}
+
+  /* ---------- section heads ---------- */
+  .shead{max-width:640px; margin-bottom:56px;}
+  .shead h2{font-family:'Fredoka'; font-weight:600; font-size:clamp(28px,3.6vw,42px); line-height:1.12; margin:14px 0 12px; letter-spacing:-.01em;}
+  .shead p{color:var(--ink-soft); font-size:16.5px; line-height:1.6;}
+  .section-pad{padding:100px 28px;}
+
+  /* ---------- why coco ---------- */
+  .why-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;}
+  .stat-cards{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .stat-card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:var(--shadow);}
+  .stat-card .num{font-family:'Fredoka'; font-size:38px; font-weight:600; color:var(--coral);}
+  .stat-card .lbl{font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.4;}
+  .why-copy p{color:var(--ink-soft); font-size:16px; line-height:1.75; margin-bottom:16px;}
+  .why-copy p b{color:var(--ink);}
+
+  /* ---------- how it works ---------- */
+  .flow{display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:10px;}
+  .flow-step{flex:1; min-width:210px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:26px; position:relative; box-shadow:var(--shadow);}
+  .flow-step .fi{width:46px;height:46px;border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:16px;}
+  .flow-step h3{font-family:'Fredoka'; font-size:18px; font-weight:600; margin-bottom:8px;}
+  .flow-step p{font-size:13.5px; color:var(--ink-soft); line-height:1.55;}
+  .flow-arrow{display:flex; align-items:center; justify-content:center; width:40px; color:var(--ink-soft); font-size:20px; flex:none;}
+
+  /* ---------- features ---------- */
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .feat-card{background:var(--card); border:1px solid var(--line); border-radius:22px; padding:28px; box-shadow:var(--shadow); transition:transform .25s ease;}
+  .feat-card:hover{transform:translateY(-6px);}
+  .feat-card .fi{width:48px;height:48px; border-radius:14px; background:var(--mint); display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:18px;}
+  .feat-card h3{font-family:'Fredoka'; font-weight:600; font-size:17.5px; margin-bottom:8px;}
+  .feat-card p{font-size:13.8px; color:var(--ink-soft); line-height:1.55;}
+
+  /* ---------- console showcase ---------- */
+  .showcase{display:grid; grid-template-columns:.9fr 1.1fr; gap:60px; align-items:center;}
+  .showcase-stage{background:linear-gradient(160deg, var(--mint), var(--paper-2)); border-radius:32px; padding:50px; display:flex; align-items:center; justify-content:center; min-height:440px; position:relative; border:1px solid var(--line);}
+  .console-toggle{position:absolute; top:20px; right:20px; display:flex; gap:6px; background:var(--card); padding:4px; border-radius:100px; border:1px solid var(--line);}
+  .console-toggle button{border:none; background:transparent; padding:7px 14px; border-radius:100px; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--ink-soft); font-family:'Space Mono';}
+  .console-toggle button.active{background:var(--ink); color:var(--paper);}
+  .console-back{width:270px;height:400px; border-radius:38px; background:linear-gradient(155deg,#4A6C58,#3F6B4F 55%,#2C4E3A); box-shadow:var(--shadow); position:relative; padding:20px; display:none;}
+  .console-back .port{position:absolute; bottom:16px; left:50%; transform:translateX(-50%); width:34px; height:8px; border-radius:4px; background:rgba(0,0,0,.4);}
+  .console-back .spk{position:absolute; width:5px;height:5px;border-radius:50%; background:rgba(0,0,0,.3);}
+  .spec-list{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .spec-item{border-bottom:1px solid var(--line); padding:14px 0;}
+  .spec-item .k{font-family:'Space Mono'; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:6px;}
+  .spec-item .v{font-family:'Fredoka'; font-weight:600; font-size:16px;}
+  .colorways{display:flex; gap:12px; margin-top:26px;}
+  .cway{width:34px;height:34px; border-radius:50%; border:3px solid var(--card); box-shadow:0 0 0 1.5px var(--line); cursor:pointer;}
+
+  /* ---------- parent app ---------- */
+  .app-sec{display:grid; grid-template-columns:.85fr 1.15fr; gap:60px; align-items:center;}
+  .phone{width:280px; height:560px; border-radius:44px; background:var(--ink); padding:12px; box-shadow:var(--shadow); margin:0 auto; position:relative;}
+  .phone-screen{background:var(--paper); border-radius:34px; height:100%; overflow:hidden; padding:22px 18px; display:flex; flex-direction:column; gap:14px;}
+  .phone-screen .ph-head{display:flex; justify-content:space-between; align-items:center;}
+  .phone-screen .ph-head h4{font-family:'Fredoka'; font-size:16px;}
+  .ring{width:96px;height:96px; border-radius:50%; margin:6px auto; background:conic-gradient(var(--coral) 0% 62%, var(--mint) 62% 100%); display:flex; align-items:center; justify-content:center;}
+  .ring .inner{width:74px;height:74px; border-radius:50%; background:var(--card); display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring .inner b{font-family:'Fredoka'; font-size:19px;}
+  .ring .inner span{font-size:9.5px; color:var(--ink-soft);}
+  .app-row{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;}
+  .app-row b{font-weight:700;}
+  .app-tabs{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px;}
+  .app-tab{padding:10px 16px; border-radius:100px; border:1.5px solid var(--line); font-size:13px; font-weight:700; cursor:pointer; background:var(--card); color:var(--ink-soft);}
+  .app-tab.active{background:var(--moss); border-color:var(--moss); color:#fff;}
+  .app-copy h3{font-family:'Fredoka'; font-size:22px; margin-bottom:10px;}
+  .app-copy p{color:var(--ink-soft); font-size:15px; line-height:1.65; max-width:440px;}
+
+  /* ---------- open source ---------- */
+  .os-sec{background:var(--ink); color:var(--paper); border-radius:36px; padding:70px 50px; position:relative; overflow:hidden;}
+  html[data-theme="dark"] .os-sec{background:var(--canopy-2);}
+  .os-sec .eyebrow{background:rgba(255,255,255,.1); color:var(--gold);}
+  .os-sec h2{color:#fff;}
+  html[data-theme="dark"] .os-sec h2{color:var(--paper);}
+  .os-sec p.lead{color:rgba(255,255,255,.65); font-size:16.5px; max-width:600px; line-height:1.7; margin:16px 0 40px;}
+  .os-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .os-card{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:22px;}
+  .os-card h4{font-family:'Fredoka'; font-size:15.5px; margin-bottom:8px; color:#fff;}
+  .os-card p{color:rgba(255,255,255,.6); font-size:13px; line-height:1.5;}
+  .os-code{margin-top:34px; background:rgba(0,0,0,.35); border-radius:14px; padding:18px 22px; font-family:'Space Mono'; font-size:13px; color:#9FE0B4; overflow-x:auto;}
+
+  /* ---------- roadmap ---------- */
+  .roadmap{position:relative; padding-left:0;}
+  .rm-line{position:absolute; left:27px; top:10px; bottom:10px; width:2px; background:var(--line);}
+  .rm-item{display:flex; gap:26px; padding-bottom:44px; position:relative;}
+  .rm-item:last-child{padding-bottom:0;}
+  .rm-dot{width:56px;height:56px; border-radius:50%; background:var(--card); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; font-size:13px; flex:none; z-index:1;}
+  .rm-item.done .rm-dot{background:var(--moss); border-color:var(--moss); color:#fff;}
+  .rm-item.active .rm-dot{background:var(--coral); border-color:var(--coral); color:#fff;}
+  .rm-body h4{font-family:'Fredoka'; font-size:18px; margin-bottom:4px;}
+  .rm-body p{color:var(--ink-soft); font-size:14px; max-width:480px; line-height:1.55;}
+  .rm-tag{display:inline-block; margin-top:8px; font-family:'Space Mono'; font-size:10.5px; padding:3px 10px; border-radius:100px; background:var(--mint); color:var(--moss-deep);}
+
+  /* ---------- console UI demo ---------- */
+  .demo-sec{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;}
+  .device{width:100%; max-width:400px; margin:0 auto; background:linear-gradient(155deg,#FF7C5C,#FF6B4A 45%,#E5502F); border-radius:34px; padding:22px; box-shadow:var(--shadow);}
+  .device-screen{background:#0F1E17; border-radius:20px; height:280px; padding:18px; position:relative; overflow:hidden; font-family:'Fredoka';}
+  .home-screen, .rest-screen{position:absolute; inset:0; padding:18px; transition:opacity .5s ease, transform .5s ease;}
+  .rest-screen{opacity:0; transform:scale(1.04); pointer-events:none;}
+  .device-screen.resting .home-screen{opacity:0; transform:scale(.96); pointer-events:none;}
+  .device-screen.resting .rest-screen{opacity:1; transform:scale(1); pointer-events:all;}
+  .hs-top{display:flex; justify-content:space-between; align-items:center; font-family:'Space Mono'; color:#9FE0B4; font-size:10px;}
+  .hs-mid{display:flex; justify-content:space-between; align-items:center; margin-top:20px;}
+  .hs-avatar{width:44px;height:44px;border-radius:12px; background:var(--coral);}
+  .hs-time{text-align:right;}
+  .hs-time .big{color:#fff; font-size:20px; font-weight:600;}
+  .hs-time .small{color:#9FE0B4; font-size:9px; font-family:'Space Mono';}
+  .games-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:22px;}
+  .game-tile{aspect-ratio:1; border-radius:10px; background:linear-gradient(160deg, var(--mint), var(--moss)); opacity:.85;}
+  .playbar{margin-top:20px;}
+  .playbar .lbl{display:flex; justify-content:space-between; font-family:'Space Mono'; font-size:9px; color:#9FE0B4; margin-bottom:6px;}
+  .playbar .track{height:6px; background:rgba(255,255,255,.12); border-radius:10px; overflow:hidden;}
+  .playbar .fill{height:100%; background:var(--coral); border-radius:10px; transition:width .3s linear;}
+  .rest-screen{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px;}
+  .rest-screen .leaf{font-size:38px;}
+  .rest-screen h5{color:#fff; font-size:16px; font-weight:600;}
+  .rest-screen p{color:#9FE0B4; font-size:11.5px; line-height:1.5; max-width:220px;}
+  .rest-screen .cd{font-family:'Space Mono'; color:var(--gold); font-size:22px; margin-top:6px;}
+  .device-footer{display:flex; justify-content:center; margin-top:20px;}
+  .demo-copy h3{font-family:'Fredoka'; font-size:24px; margin-bottom:12px;}
+  .demo-copy p{color:var(--ink-soft); font-size:15.5px; line-height:1.7; margin-bottom:22px; max-width:460px;}
+  .demo-quote{background:var(--mint); border-left:4px solid var(--moss); padding:16px 20px; border-radius:0 14px 14px 0; font-family:'Fredoka'; font-size:14.5px; margin-bottom:26px;}
+
+  /* ---------- faq ---------- */
+  .faq-item{border-bottom:1px solid var(--line); padding:22px 0; cursor:pointer;}
+  .faq-q{display:flex; justify-content:space-between; align-items:center; font-family:'Fredoka'; font-size:17px; font-weight:500;}
+  .faq-plus{font-size:20px; color:var(--coral); transition:transform .3s ease; flex:none; margin-left:20px;}
+  .faq-item.open .faq-plus{transform:rotate(45deg);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .35s ease, opacity .3s ease; opacity:0;}
+  .faq-item.open .faq-a{max-height:200px; opacity:1; margin-top:12px;}
+  .faq-a p{color:var(--ink-soft); font-size:14.5px; line-height:1.65; max-width:640px;}
+
+  /* ---------- contact / cta ---------- */
+  .cta-sec{background:linear-gradient(155deg, var(--moss), var(--moss-deep)); border-radius:36px; padding:70px 50px; text-align:center; color:#fff; position:relative; overflow:hidden;}
+  .cta-sec h2{font-family:'Fredoka'; font-size:clamp(28px,4vw,42px); margin-bottom:14px; color:#fff;}
+  .cta-sec p{color:rgba(255,255,255,.75); max-width:480px; margin:0 auto 30px; line-height:1.6;}
+  .cta-form{display:flex; gap:10px; max-width:420px; margin:0 auto; flex-wrap:wrap; justify-content:center;}
+  .cta-form input{flex:1; min-width:220px; padding:14px 18px; border-radius:100px; border:none; font-size:14.5px; font-family:'Plus Jakarta Sans';}
+  .cta-note{margin-top:16px; font-size:12.5px; color:rgba(255,255,255,.55); font-family:'Space Mono';}
+
+  footer{padding:60px 28px 30px;}
+  .foot-grid{display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:40px; max-width:1180px; margin:0 auto; padding-bottom:40px; border-bottom:1px solid var(--line);}
+  .foot-brand p{color:var(--ink-soft); font-size:13.5px; line-height:1.6; max-width:260px; margin-top:12px;}
+  .foot-col h5{font-family:'Space Mono'; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:14px;}
+  .foot-col a{display:block; font-size:13.5px; color:var(--ink); margin-bottom:10px;}
+  .foot-bottom{max-width:1180px; margin:24px auto 0; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--ink-soft); flex-wrap:wrap; gap:10px;}
+
+  @media (max-width:920px){
+    nav.links, .nav-cta{display:none;}
+    .burger{display:flex;}
+    .hero{grid-template-columns:1fr; text-align:left; padding-top:40px;}
+    .console-stage{order:-1; min-height:340px;}
+    .why-grid, .showcase, .app-sec, .demo-sec{grid-template-columns:1fr;}
+    .feat-grid{grid-template-columns:repeat(2,1fr);}
+    .os-grid{grid-template-columns:1fr 1fr;}
+    .foot-grid{grid-template-columns:1fr 1fr; gap:30px;}
+  }
+  @media (max-width:560px){
+    .feat-grid, .os-grid, .foot-grid{grid-template-columns:1fr;}
+    .stat-cards{grid-template-columns:1fr 1fr;}
+    .section-pad{padding:70px 20px;}
+    .os-sec, .cta-sec{padding:44px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo"><span class="dot"></span>COCO</div>
+    <nav class="links">
+      <a href="#home">Home</a>
+      <a href="#why">About</a>
+      <a href="#features">Features</a>
+      <a href="#console">Console</a>
+      <a href="#app">Parent App</a>
+      <a href="#opensource">Open Source</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <div class="theme-toggle" id="themeToggle" title="Toggle dark mode"><div class="knob"></div></div>
+      <div class="nav-cta">
+        <a href="#contact" class="btn btn-ghost btn-sm">GitHub</a>
+        <a href="#contact" class="btn btn-primary btn-sm">Join Waitlist</a>
+      </div>
+      <button class="burger" id="burger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="reveal in">
+    <span class="eyebrow">● Open-source handheld console</span>
+    <h1>Gaming that <em>knows</em><br>when to stop.</h1>
+    <p class="sub">A portable gaming console designed to make gaming healthier for the next generation — named after a bird who taught us that joy works best in balance.</p>
+    <div class="ctas">
+      <a href="#contact" class="btn btn-primary">Join the Waitlist</a>
+      <a href="#uidemo" class="btn btn-ghost">View Prototype ↓</a>
+      <a href="#opensource" class="btn btn-dark">GitHub</a>
+    </div>
+    <div class="trust">
+      <span><b>100%</b>&nbsp;offline-first</span>
+      <span><b>0</b>&nbsp;ads, ever</span>
+      <span><b>MIT</b>&nbsp;licensed hardware</span>
+    </div>
+  </div>
+  <div class="console-stage reveal in">
+    <div class="console-glow"></div>
+    <div class="badge-float badge-1"><span class="badge-dot"></span> Rest Mode active</div>
+    <div class="badge-float badge-2"><span class="badge-dot" style="background:var(--gold)"></span> 2h 14m played</div>
+    <div class="console">
+      <div class="console-screen">
+        <div class="sc-top"><span>COCO</span><span>●92%</span></div>
+        <div class="sc-mid">
+          <div class="leaf">🌿</div>
+          <div class="txt">Great game!<br>Time to stretch.</div>
+        </div>
+      </div>
+      <div class="console-controls">
+        <div class="dpad"><i class="v"></i><i class="h"></i></div>
+        <div class="abxy"><b class="a"></b><b class="b"></b><b class="x"></b><b class="y"></b></div>
+      </div>
+      <div class="console-brand">COCO</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY COCO EXISTS -->
+<section class="section-pad" id="why">
+  <div class="wrap">
+    <div class="why-grid">
+      <div class="why-copy reveal">
+        <span class="eyebrow">Why COCO exists</span>
+        <h2 class="display" style="font-size:clamp(26px,3.2vw,36px); margin:16px 0;">Screens got good at holding attention. Nobody designed them to let go.</h2>
+        <p>Children today grow up with devices engineered to maximize time-on-screen — infinite scroll, reward loops, and notifications built for engagement, not wellbeing. <b>Parents are left playing referee</b>, and most parental-control tools feel like punishment, get bypassed in minutes, or simply get ignored.</p>
+        <p>COCO takes a different approach. <b>Healthy limits are built into the hardware itself</b> — not bolted on as software the child can uninstall or the parent has to fight to enforce.</p>
+      </div>
+      <div class="stat-cards reveal">
+        <div class="stat-card"><div class="num">7.7h</div><div class="lbl">average daily screen time among teens, per recent surveys</div></div>
+        <div class="stat-card"><div class="num">1 in 3</div><div class="lbl">parents say they've given up enforcing screen limits</div></div>
+        <div class="stat-card"><div class="num">92%</div><div class="lbl">of parental control apps are disabled or bypassed within a month</div></div>
+        <div class="stat-card"><div class="num">0</div><div class="lbl">ads, subscriptions or trackers on a single COCO console</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-pad" style="background:var(--paper-2);" id="how">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">How COCO works</span>
+      <h2>One quiet system, running in the background of every session.</h2>
+      <p>No lectures, no lockouts that feel like punishment — just a gentle, consistent rhythm that a child can predict and a parent can trust.</p>
+    </div>
+    <div class="flow reveal">
+      <div class="flow-step"><div class="fi" style="background:var(--mint)">🎮</div><h3>Play</h3><p>Kids play offline, at their own pace, on a console with physical buttons and zero ads or algorithmic feeds.</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="fi" style="background:#FFE3B0">⏳</div><h3>Automatic Healthy Break</h3><p>Once the parent-set limit is reached, COCO enters Rest Mode on its own — no reminders needed, no way to skip it.</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="fi" style="background:var(--mint)">🌳</div><h3>Outdoor Activities</h3><p>The console suggests stretching, going outside, or family time — then quietly steps aside.</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="fi" style="background:#FFD9CF">✨</div><h3>Return Refreshed</h3><p>COCO welcomes players back for their next session — habits reinforced, not broken.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section-pad" id="features">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">Features</span>
+      <h2>Everything a healthy console needs. Nothing it doesn't.</h2>
+      <p>COCO is built around restraint — as much a statement in what we left out as in what we built in.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat-card"><div class="fi">⏱️</div><h3>Healthy Time Limits</h3><p>Play windows set once by a parent, enforced automatically — no nagging required.</p></div>
+      <div class="feat-card"><div class="fi">📱</div><h3>Parent Controls</h3><p>A companion app for schedules, reports, and emergency unlock — never a punishment screen.</p></div>
+      <div class="feat-card"><div class="fi">🌍</div><h3>Open Source</h3><p>Hardware schematics and software are free to study, modify, and build on.</p></div>
+      <div class="feat-card"><div class="fi">📡</div><h3>Offline Gaming</h3><p>No account, no internet, no live-service pressure. Just play.</p></div>
+      <div class="feat-card"><div class="fi">🔌</div><h3>USB-C Charging</h3><p>One universal port. No proprietary cables to lose or replace.</p></div>
+      <div class="feat-card"><div class="fi">🔒</div><h3>Child Privacy</h3><p>No tracking, no data collection, no ads — ever. Privacy by design, not policy.</p></div>
+      <div class="feat-card"><div class="fi">🕹️</div><h3>Retro Gaming</h3><p>Physical buttons and a tactile d-pad built for real hands, not a touchscreen.</p></div>
+      <div class="feat-card"><div class="fi">🔋</div><h3>Long Battery Life</h3><p>Up to 14 hours of play on a single charge — built to outlast the day, not the limit.</p></div>
+      <div class="feat-card"><div class="fi">🚫</div><h3>No Ads, No Subscriptions</h3><p>You own it outright. COCO never asks for your attention or your wallet again.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSOLE SHOWCASE -->
+<section class="section-pad" style="background:var(--paper-2);" id="console">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">The console</span>
+      <h2>Retro-inspired. Built for small hands and long play sessions.</h2>
+      <p>Every curve was designed for comfort first — a shape you forget you're holding.</p>
+    </div>
+    <div class="showcase reveal">
+      <div class="showcase-stage">
+        <div class="console-toggle">
+          <button class="active" id="btnFront">Front</button>
+          <button id="btnBack">Back</button>
+        </div>
+        <div class="console" id="consoleFront" style="animation:none; transform:rotate(0deg);">
+          <div class="console-screen">
+            <div class="sc-top"><span>COCO</span><span>●92%</span></div>
+            <div class="sc-mid">
+              <div class="leaf" style="font-size:22px;">🎮</div>
+              <div class="txt">Forest Quest<br>Continue?</div>
+            </div>
+          </div>
+          <div class="console-controls">
+            <div class="dpad"><i class="v"></i><i class="h"></i></div>
+            <div class="abxy"><b class="a"></b><b class="b"></b><b class="x"></b><b class="y"></b></div>
+          </div>
+          <div class="console-brand">COCO</div>
+        </div>
+        <div class="console-back" id="consoleBack">
+          <div class="spk" style="top:24px; left:24px;"></div><div class="spk" style="top:24px; left:36px;"></div><div class="spk" style="top:24px; left:48px;"></div>
+          <div class="spk" style="top:24px; right:24px;"></div><div class="spk" style="top:24px; right:36px;"></div><div class="spk" style="top:24px; right:48px;"></div>
+          <div class="port"></div>
+        </div>
+      </div>
+      <div>
+        <div class="spec-list">
+          <div class="spec-item"><div class="k">Buttons</div><div class="v">D-pad · A B X Y · L/R</div></div>
+          <div class="spec-item"><div class="k">Speakers</div><div class="v">Dual stereo, front-facing</div></div>
+          <div class="spec-item"><div class="k">Port</div><div class="v">USB-C, universal charge</div></div>
+          <div class="spec-item"><div class="k">Battery</div><div class="v">14 hrs continuous play</div></div>
+          <div class="spec-item"><div class="k">Dimensions</div><div class="v">140 × 62 × 16 mm</div></div>
+          <div class="spec-item"><div class="k">Weight</div><div class="v">148 g</div></div>
+        </div>
+        <div style="margin-top:26px;">
+          <div class="k mono" style="font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:12px;">Available colors</div>
+          <div class="colorways">
+            <div class="cway" style="background:#FF6B4A;"></div>
+            <div class="cway" style="background:#3F6B4F;"></div>
+            <div class="cway" style="background:#FFC857;"></div>
+            <div class="cway" style="background:#16241C;"></div>
+            <div class="cway" style="background:#F3F6EC; box-shadow:0 0 0 1.5px var(--line), inset 0 0 0 1px var(--line);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARENT APP -->
+<section class="section-pad" id="app">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">Parent companion app</span>
+      <h2>All the control. None of the guilt.</h2>
+      <p>Set it up in minutes, then let COCO handle the enforcement — the app is there when you need it, invisible when you don't.</p>
+    </div>
+    <div class="app-sec reveal">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ph-head"><h4>Today</h4><span style="font-size:11px; color:var(--ink-soft)">Mia's COCO</span></div>
+          <div class="ring"><div class="inner"><b id="ringVal">1h 52m</b><span>of 3h limit</span></div></div>
+          <div class="app-row"><span>Weekly average</span><b>2h 10m / day</b></div>
+          <div class="app-row"><span>Break schedule</span><b>4:00 – 4:20 PM</b></div>
+          <div class="app-row"><span>Rewards earned</span><b>🏅 3 this week</b></div>
+          <a href="#" class="btn btn-primary btn-sm" style="width:100%;">Emergency Unlock</a>
+        </div>
+      </div>
+      <div>
+        <div class="app-tabs">
+          <div class="app-tab active" data-tab="0">Daily Playtime</div>
+          <div class="app-tab" data-tab="1">Weekly Reports</div>
+          <div class="app-tab" data-tab="2">Rewards</div>
+          <div class="app-tab" data-tab="3">Break Schedules</div>
+          <div class="app-tab" data-tab="4">Emergency Unlock</div>
+          <div class="app-tab" data-tab="5">Analytics</div>
+        </div>
+        <div class="app-copy">
+          <div class="tab-panel" data-panel="0"><h3>Daily Playtime</h3><p>See exactly how long each session ran, in real time — set once, and COCO enforces it automatically without a single reminder needed from you.</p></div>
+          <div class="tab-panel" data-panel="1" style="display:none;"><h3>Weekly Reports</h3><p>A simple Sunday summary of play patterns, favorite games, and how well the week matched your family's goals — no dashboards to decode.</p></div>
+          <div class="tab-panel" data-panel="2" style="display:none;"><h3>Rewards</h3><p>Kids earn badges for balance — logging outdoor time or hitting a screen-free streak — not for playing longer.</p></div>
+          <div class="tab-panel" data-panel="3" style="display:none;"><h3>Break Schedules</h3><p>Set recurring Rest Mode windows around homework, meals, or bedtime. COCO holds the line even when you're not around.</p></div>
+          <div class="tab-panel" data-panel="4" style="display:none;"><h3>Emergency Unlock</h3><p>Life happens. A parent can unlock COCO instantly from the app for a one-off exception — always logged, never silent.</p></div>
+          <div class="tab-panel" data-panel="5" style="display:none;"><h3>Analytics</h3><p>Long-term trends on play habits, shared transparently with your child — because healthy habits work best when they aren't a secret.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section class="section-pad" id="opensource">
+  <div class="wrap">
+    <div class="os-sec reveal">
+      <span class="eyebrow">Open source, top to bottom</span>
+      <h2>Built in public. Owned by everyone.</h2>
+      <p class="lead">COCO's hardware schematics, firmware, console UI, and companion app are all released under open licenses. Anyone can build games for it, improve its software, fork the hardware, or help take healthier gaming worldwide.</p>
+      <div class="os-grid">
+        <div class="os-card"><h4>🛠 Open Hardware</h4><p>Full schematics, PCB files, and enclosure CAD available for study, remixing, and local manufacturing.</p></div>
+        <div class="os-card"><h4>💻 Open Software</h4><p>Console OS, Rest Mode engine, and SDK are open source — build and publish your own games.</p></div>
+        <div class="os-card"><h4>🤝 Open Community</h4><p>A public roadmap and RFC process — psychologists, educators, and developers all have a seat at the table.</p></div>
+      </div>
+      <div class="os-code">$ git clone github.com/coco-console/coco-os<br>$ cd coco-os && make flash</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section-pad" id="roadmap">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">Roadmap</span>
+      <h2>From a bird's name to a console in your hands.</h2>
+      <p>We're building COCO in the open, one honest milestone at a time.</p>
+    </div>
+    <div class="roadmap reveal">
+      <div class="rm-line"></div>
+      <div class="rm-item done"><div class="rm-dot">01</div><div class="rm-body"><h4>Concept</h4><p>Problem research, family interviews, and the founding idea: hardware-enforced healthy play.</p><span class="rm-tag">Complete</span></div></div>
+      <div class="rm-item active"><div class="rm-dot">02</div><div class="rm-body"><h4>Prototype</h4><p>First working COCO units with functioning Rest Mode, being tested in-house right now.</p><span class="rm-tag">In progress</span></div></div>
+      <div class="rm-item"><div class="rm-dot">03</div><div class="rm-body"><h4>Community Testing</h4><p>Prototype units shipped to families, schools, and child psychologists for structured feedback.</p></div></div>
+      <div class="rm-item"><div class="rm-dot">04</div><div class="rm-body"><h4>Developer Kit</h4><p>Open SDK and dev boards released so the community can start building games and forks early.</p></div></div>
+      <div class="rm-item"><div class="rm-dot">05</div><div class="rm-body"><h4>Manufacturing</h4><p>Small-batch production runs with an open bill of materials for local, independent manufacturing.</p></div></div>
+      <div class="rm-item"><div class="rm-dot">06</div><div class="rm-body"><h4>Launch</h4><p>COCO ships to waitlisted families worldwide, alongside a public library of open-source games.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSOLE UI DEMO -->
+<section class="section-pad" style="background:var(--paper-2);" id="uidemo">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">Interactive prototype</span>
+      <h2>See Rest Mode for yourself.</h2>
+      <p>This is the exact interaction a child sees. Try pressing the button below to simulate reaching today's play limit.</p>
+    </div>
+    <div class="demo-sec reveal">
+      <div>
+        <div class="device">
+          <div class="device-screen" id="deviceScreen">
+            <div class="home-screen">
+              <div class="hs-top"><span>COCO</span><span id="clock">4:12 PM</span><span>●81%</span></div>
+              <div class="hs-mid">
+                <div class="hs-avatar"></div>
+                <div class="hs-time"><div class="big" id="timeLeft">00:12</div><div class="small">PLAY TIME REMAINING</div></div>
+              </div>
+              <div class="games-grid">
+                <div class="game-tile"></div><div class="game-tile"></div><div class="game-tile"></div><div class="game-tile"></div>
+              </div>
+              <div class="playbar">
+                <div class="lbl"><span>TODAY</span><span id="pct">88%</span></div>
+                <div class="track"><div class="fill" id="fillBar" style="width:88%;"></div></div>
+              </div>
+            </div>
+            <div class="rest-screen">
+              <div class="leaf">🌱</div>
+              <h5>Nice work today!</h5>
+              <p>You've reached today's healthy play limit. Go stretch, play outside, or spend time with family — we'll be waiting when you return.</p>
+              <div class="cd" id="countdown">18:32:07</div>
+            </div>
+          </div>
+          <div class="device-footer">
+            <button class="btn btn-sm btn-dark" id="simulateBtn">Simulate reaching limit</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-copy">
+        <h3>The system can't be bypassed by kids.</h3>
+        <div class="demo-quote">"Great game! 🌿<br>Time to stretch, play outside, or spend time with family.<br>We'll be waiting when you return."</div>
+        <p>When the parent-configured limit is reached, COCO enters Rest Mode automatically. Buttons disable, a relaxing animation plays, and a countdown shows exactly when play resumes. Only a parent, from the companion app, can unlock it early.</p>
+        <a href="#app" class="btn btn-ghost btn-sm">See the parent app →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section-pad" id="faq">
+  <div class="wrap" style="max-width:820px;">
+    <div class="shead reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions, answered plainly.</h2>
+    </div>
+    <div class="reveal">
+      <div class="faq-item open">
+        <div class="faq-q">Can my child bypass Rest Mode?<span class="faq-plus">+</span></div>
+        <div class="faq-a"><p>No. Rest Mode is enforced at the firmware level, not in an app that can be closed or deleted. Only a parent unlocking it from the companion app can end it early.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Does COCO need the internet to work?<span class="faq-plus">+</span></div>
+        <div class="faq-a"><p>No. COCO is offline-first by design. Games, Rest Mode, and progress all run locally on the device — the companion app only needs a connection to sync schedules.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is COCO really free of ads and tracking?<span class="faq-plus">+</span></div>
+        <div class="faq-a"><p>Completely. There are no ads, no subscriptions, and no analytics collected about your child. Privacy is a hardware-level constraint, not a settings toggle.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What does "open source" actually mean here?<span class="faq-plus">+</span></div>
+        <div class="faq-a"><p>Every layer — hardware schematics, firmware, console UI, and the game SDK — is released under open licenses so anyone can inspect, modify, or build on COCO.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can schools or clinics use COCO too?<span class="faq-plus">+</span></div>
+        <div class="faq-a"><p>Yes. COCO is designed to work for classrooms and clinical settings, with bulk device management planned for the companion app ahead of launch.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / CTA -->
+<section class="section-pad" id="contact">
+  <div class="wrap">
+    <div class="cta-sec reveal">
+      <span class="eyebrow" style="background:rgba(255,255,255,.14); color:#fff;">Join the journey</span>
+      <h2>Be first to hold a COCO.</h2>
+      <p>Join the waitlist for prototype updates, community builds, and early access to the developer kit.</p>
+      <form class="cta-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='You\'re on the list 🌿';">
+        <input type="email" placeholder="you@example.com" required>
+        <button class="btn btn-dark" type="submit">Join Waitlist</button>
+      </form>
+      <div class="cta-note">No spam. No tracking. Just COCO updates — true to the mission.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <div class="logo"><span class="dot"></span>COCO</div>
+      <p>Play Smart. Live More. An open-source gaming console built to help kids enjoy gaming without losing the rest of their day — named after a bird who knew the difference.</p>
+    </div>
+    <div class="foot-col"><h5>Product</h5><a href="#console">Console</a><a href="#app">Parent App</a><a href="#features">Features</a><a href="#uidemo">Prototype</a></div>
+    <div class="foot-col"><h5>Project</h5><a href="#opensource">Open Source</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+    <div class="foot-col"><h5>Community</h5><a href="#">GitHub</a><a href="#">Discord</a><a href="#">Newsletter</a></div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 COCO Project. Open-source hardware &amp; software.</span>
+    <span>Made for kids, parents, and everyone in between.</span>
+  </div>
+</footer>
+
+<script>
+  // theme toggle
+  const root = document.documentElement;
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // console front/back toggle
+  const front = document.getElementById('consoleFront');
+  const back = document.getElementById('consoleBack');
+  document.getElementById('btnFront').addEventListener('click', (e) => {
+    front.style.display = 'block'; back.style.display = 'none';
+    e.target.classList.add('active'); document.getElementById('btnBack').classList.remove('active');
+  });
+  document.getElementById('btnBack').addEventListener('click', (e) => {
+    front.style.display = 'none'; back.style.display = 'block';
+    e.target.classList.add('active'); document.getElementById('btnFront').classList.remove('active');
+  });
+
+  // parent app tabs
+  const tabs = document.querySelectorAll('.app-tab');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    panels.forEach(p => p.style.display = p.dataset.panel === tab.dataset.tab ? 'block' : 'none');
+  }));
+
+  // faq accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Rest Mode demo simulation
+  const screen = document.getElementById('deviceScreen');
+  const fill = document.getElementById('fillBar');
+  const pct = document.getElementById('pct');
+  const btn = document.getElementById('simulateBtn');
+  let val = 88;
+  let interval = null;
+
+  btn.addEventListener('click', () => {
+    if (screen.classList.contains('resting')) {
+      screen.classList.remove('resting');
+      btn.textContent = 'Simulate reaching limit';
+      val = 88; fill.style.width = '88%'; pct.textContent = '88%';
+      clearInterval(interval);
+      return;
+    }
+    btn.disabled = true; btn.textContent = 'Reaching limit…';
+    interval = setInterval(() => {
+      val += 4;
+      fill.style.width = Math.min(val, 100) + '%';
+      pct.textContent = Math.min(val, 100) + '%';
+      if (val >= 100) {
+        clearInterval(interval);
+        screen.classList.add('resting');
+        btn.disabled = false;
+        btn.textContent = 'Reset demo';
+      }
+    }, 140);
+  });
+
+  // fake live clock + countdown for flavor
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  let cd = { h:18, m:32, s:7 };
+  setInterval(() => {
+    if (cd.s === 0) { if (cd.m === 0) { cd.h = Math.max(0,cd.h-1); cd.m = 59; } else { cd.m--; } cd.s = 59; } else { cd.s--; }
+    const el = document.getElementById('countdown');
+    if (el) el.textContent = `${pad(cd.h)}:${pad(cd.m)}:${pad(cd.s)}`;
+  }, 1000);
+
+  // mobile burger -> smooth reveal of nav links (simple toggle by injecting a temporary panel)
+  const burger = document.getElementById('burger');
+  let mobileOpen = false;
+  const mobileNav = document.createElement('div');
+  mobileNav.style.cssText = 'position:fixed; top:64px; left:0; right:0; background:var(--paper); border-bottom:1px solid var(--line); padding:20px 28px; display:none; flex-direction:column; gap:16px; z-index:99;';
+  mobileNav.innerHTML = `
+    <a href="#home">Home</a><a href="#why">About</a><a href="#features">Features</a>
+    <a href="#console">Console</a><a href="#app">Parent App</a><a href="#opensource">Open Source</a>
+    <a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a>
+    <a href="#contact" class="btn btn-primary btn-sm" style="width:fit-content;">Join Waitlist</a>`;
+  mobileNav.style.display = 'none';
+  document.body.appendChild(mobileNav);
+  burger.addEventListener('click', () => {
+    mobileOpen = !mobileOpen;
+    mobileNav.style.display = mobileOpen ? 'flex' : 'none';
+  });
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.style.display='none'; mobileOpen=false; }));
+</script>
+
+</body>
+</html>
